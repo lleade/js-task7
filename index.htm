@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İşçi Əlavə Etmək</title>
+</head>
+<body>
+    <div class="container">
+        <div class="form-section">
+            <h2>İşçi Əlavə Etmək</h2>
+            <div class="form-row">
+                <input type="text" id="name" placeholder="Ad">
+                <input type="text" id="position" placeholder="Vəzifə">
+                <input type="number" id="salary" placeholder="Maaş">
+                <input type="date" id="startDate">
+                <button id="addBtn">İşçi Əlavə Et</button>
+                <button id="clearBtn">Sil</button>
+            </div>
+        </div>
+        <div class="table-section">
+            <h2>İşçi Siyahısı</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ad</th>
+                        <th>Vəzifə</th>
+                        <th>Maaş</th>
+                        <th>Başlama Tarixi</th>
+                        <th>Əməliyyat</th>
+                    </tr>
+                </thead>
+                <tbody id="workerTable">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        class Worker {
+            constructor(name, position, salary, startDate) {
+                this.id = Date.now();
+                this.name = name;
+                this.position = position;
+                this.salary = salary;
+                this.startDate = startDate;
+            }
+        }
+
+        class WorkerManager {
+            constructor() {
+                this.workers = [];
+                this.loadFromStorage();
+                this.initEvents();
+                this.render();
+            }
+            initEvents() {
+                document.getElementById('addBtn').addEventListener('click', () => this.addWorker());
+                document.getElementById('clearBtn').addEventListener('click', () => this.clearForm());
+                
+                ['name', 'position', 'salary', 'startDate'].forEach(id => {
+                    document.getElementById(id).addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') this.addWorker();
+                    });
+                });
+            }
+
+            addWorker() {
+                const name = document.getElementById('name').value.trim();
+                const position = document.getElementById('position').value.trim();
+                const salary = document.getElementById('salary').value.trim();
+                const startDate = document.getElementById('startDate').value;
+
+                if (!name || !position || !salary || !startDate) {
+                    alert('Bütün sahələri doldurun!');
+                    return;
+                }
+
+                const worker = new Worker(name, position, salary, startDate);
+                this.workers.push(worker);
+                this.saveToStorage();
+                this.render();
+                this.clearForm();
+            }
+
+            deleteWorker(id) {
+                this.workers = this.workers.filter(w => w.id !== id);
+                this.saveToStorage();
+                this.render();
+            }
+
+            clearForm() {
+                document.getElementById('name').value = '';
+                document.getElementById('position').value = '';
+                document.getElementById('salary').value = '';
+                document.getElementById('startDate').value = '';
+                document.getElementById('name').focus();
+            }
+
+            render() {
+                const tbody = document.getElementById('workerTable');
+                tbody.innerHTML = '';
+
+                this.workers.forEach(worker => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${worker.name}</td>
+                        <td>${worker.position}</td>
+                        <td>${worker.salary}</td>
+                        <td>${worker.startDate}</td>
+                        <td><button class="delete-btn" onclick="manager.deleteWorker(${worker.id})">Sil</button></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+
+            saveToStorage() {
+                localStorage.setItem('workers', JSON.stringify(this.workers));
+            }
+
+            loadFromStorage() {
+                const data = localStorage.getItem('workers');
+                if (data) {
+                    this.workers = JSON.parse(data);
+                }
+            }
+        }
+        const manager = new WorkerManager();
+    </script>
+</body>
+</html>
